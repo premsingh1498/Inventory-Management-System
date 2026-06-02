@@ -1,162 +1,223 @@
 # Inventory and Order Management System
 
-Simple full-stack assignment project with React, FastAPI, PostgreSQL, Docker and Docker Compose.
+This is a full-stack inventory and order management application for managing products, customers, orders, and inventory stock.
 
-## Features
+The project includes a React frontend, a FastAPI backend, PostgreSQL database support, and Docker-based container configuration.
 
-- Product management: add, list, view, update and delete products.
-- Customer management: add, list, view and delete customers.
-- Order management: create orders, view orders, view order details and cancel orders.
-- Inventory tracking: stock is reduced when an order is created and restored when an order is cancelled.
-- Dashboard: total products, customers, orders and low stock products.
-- Validation and error handling for duplicate SKU, duplicate email, negative stock and insufficient inventory.
+## Project Summary
 
-## Tech Stack
+- Manage product records with SKU, price, and stock quantity.
+- Manage customer records with name, email, and phone number.
+- Create customer orders using available product inventory.
+- Automatically reduce stock when an order is created.
+- Restore stock when an order is cancelled.
+- Show dashboard statistics for products, customers, orders, and low-stock products.
+- Validate duplicate SKUs, duplicate customer emails, negative stock, and insufficient inventory.
+
+## Technology Stack
 
 - Frontend: React with Vite
 - Backend: Python FastAPI
 - Database: PostgreSQL
+- ORM: SQLAlchemy
+- Validation: Pydantic
 - Containerization: Docker
 - Orchestration: Docker Compose
+- Frontend web server in container: Nginx
 
 ## Project Structure
 
 ```text
 .
-├── backend
-│   ├── app
-│   │   ├── main.py
-│   │   ├── database.py
-│   │   ├── models.py
-│   │   ├── schemas.py
-│   │   └── routers
-│   │       ├── products.py
-│   │       ├── customers.py
-│   │       ├── orders.py
-│   │       └── dashboard.py
-│   ├── Dockerfile
-│   └── requirements.txt
-├── frontend
-│   ├── src
-│   │   ├── App.jsx
-│   │   ├── api.js
-│   │   ├── styles.css
-│   │   └── components
-│   ├── Dockerfile
-│   ├── nginx.conf
-│   └── package.json
-├── docker-compose.yml
-└── .env.example
+|-- .dockerignore
+|-- .env.example
+|-- .gitignore
+|-- docker-compose.yml
+|-- PROJECT_DETAILS.md
+|-- README.md
+|-- backend
+|   |-- .dockerignore
+|   |-- .env.example
+|   |-- Dockerfile
+|   |-- requirements.txt
+|   `-- app
+|       |-- __init__.py
+|       |-- database.py
+|       |-- main.py
+|       |-- models.py
+|       |-- schemas.py
+|       `-- routers
+|           |-- __init__.py
+|           |-- customers.py
+|           |-- dashboard.py
+|           |-- orders.py
+|           `-- products.py
+`-- frontend
+    |-- .dockerignore
+    |-- Dockerfile
+    |-- index.html
+    |-- nginx.conf
+    |-- package-lock.json
+    |-- package.json
+    `-- src
+        |-- App.jsx
+        |-- api.js
+        |-- main.jsx
+        |-- styles.css
+        `-- components
+            |-- CustomerSection.jsx
+            |-- Dashboard.jsx
+            |-- Message.jsx
+            |-- OrderSection.jsx
+            `-- ProductSection.jsx
 ```
 
-## Run With Docker Compose
+## Main Application Modules
 
-1. Copy the environment file.
+### Backend
 
-```bash
-cp .env.example .env
-```
+- `backend/app/main.py`: FastAPI application setup, CORS configuration, router registration, and startup database table creation.
+- `backend/app/database.py`: Environment settings, SQLAlchemy engine, session factory, and database dependency.
+- `backend/app/models.py`: SQLAlchemy models for products, customers, orders, and order items.
+- `backend/app/schemas.py`: Pydantic request and response schemas.
+- `backend/app/routers/products.py`: Product API endpoints.
+- `backend/app/routers/customers.py`: Customer API endpoints.
+- `backend/app/routers/orders.py`: Order API endpoints and stock update logic.
+- `backend/app/routers/dashboard.py`: Dashboard summary API endpoint.
 
-2. Start the full application.
+### Frontend
 
-```bash
-docker compose up --build
-```
+- `frontend/src/main.jsx`: React entry point.
+- `frontend/src/App.jsx`: Main tab-based application layout.
+- `frontend/src/api.js`: Shared API request helper and backend URL configuration.
+- `frontend/src/components/Dashboard.jsx`: Dashboard totals and low-stock product list.
+- `frontend/src/components/ProductSection.jsx`: Product management UI.
+- `frontend/src/components/CustomerSection.jsx`: Customer management UI.
+- `frontend/src/components/OrderSection.jsx`: Order creation, listing, details, and cancellation UI.
+- `frontend/src/components/Message.jsx`: Shared status and error message component.
+- `frontend/nginx.conf`: Nginx configuration for serving the built frontend container.
 
-3. Open the application.
+## Features
 
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- API Docs: http://localhost:8000/docs
+### Product Management
 
-## Backend API Endpoints
+- Add products.
+- View product list.
+- Update product details.
+- Delete products when they are not linked to orders.
+- Enforce unique product SKUs.
+- Prevent negative stock quantity.
+
+### Customer Management
+
+- Add customers.
+- View customer list.
+- Delete customers when they are not linked to orders.
+- Enforce unique customer emails.
+
+### Order Management
+
+- Create orders for existing customers.
+- Add one or more products to an order.
+- Calculate line totals and full order total.
+- Reduce product stock after successful order creation.
+- Prevent order creation when inventory is insufficient.
+- View order details.
+- Cancel orders and restore product stock.
+
+### Dashboard
+
+- Total products count.
+- Total customers count.
+- Total orders count.
+- Low-stock product list.
+- Products with quantity `<= 5` are treated as low stock.
+
+## Backend API Summary
+
+### Health
+
+- `GET /`
+- `GET /health`
 
 ### Products
 
 - `POST /products`
 - `GET /products`
-- `GET /products/{id}`
-- `PUT /products/{id}`
-- `DELETE /products/{id}`
+- `GET /products/{product_id}`
+- `PUT /products/{product_id}`
+- `DELETE /products/{product_id}`
 
 ### Customers
 
 - `POST /customers`
 - `GET /customers`
-- `GET /customers/{id}`
-- `DELETE /customers/{id}`
+- `GET /customers/{customer_id}`
+- `DELETE /customers/{customer_id}`
 
 ### Orders
 
 - `POST /orders`
 - `GET /orders`
-- `GET /orders/{id}`
-- `DELETE /orders/{id}`
+- `GET /orders/{order_id}`
+- `DELETE /orders/{order_id}`
 
 ### Dashboard
 
 - `GET /dashboard/summary`
 
-## Local Development Without Docker
+## Database Tables
 
-Backend:
+### Products
 
-```bash
-cd backend
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-uvicorn app.main:app --reload
-```
+- `id`
+- `name`
+- `sku`
+- `price`
+- `quantity`
 
-Frontend:
+### Customers
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+- `id`
+- `full_name`
+- `email`
+- `phone`
 
-For local development, PostgreSQL must be running and `DATABASE_URL` in `backend/.env` must point to it.
+### Orders
 
-## Deployment Notes
+- `id`
+- `customer_id`
+- `total_amount`
+- `created_at`
 
-Backend can be deployed on Render, Railway or Fly.io.
+### Order Items
 
-Required backend environment variables:
+- `id`
+- `order_id`
+- `product_id`
+- `quantity`
+- `unit_price`
+- `line_total`
 
-```text
-DATABASE_URL=postgresql+psycopg2://USER:PASSWORD@HOST:PORT/DATABASE
-CORS_ORIGINS=https://your-frontend-domain.vercel.app
-```
+## Business Rules
 
-Frontend can be deployed on Vercel or Netlify.
+- Product SKUs are stored in uppercase.
+- Product SKU must be unique.
+- Customer emails are stored in lowercase.
+- Customer email must be unique.
+- Product price must be greater than zero.
+- Product quantity cannot be negative.
+- Orders must contain at least one item.
+- Requested order quantity must not exceed available product stock.
+- Creating an order reduces inventory.
+- Cancelling an order restores inventory.
+- Products already used in orders cannot be deleted.
+- Customers with existing orders cannot be deleted.
 
-Required frontend environment variable:
+## Configuration Files
 
-```text
-VITE_API_URL=https://your-backend-url.onrender.com
-```
-
-## Docker Hub Backend Image
-
-Build and push the backend image:
-
-```bash
-docker build -t your-dockerhub-username/inventory-backend:latest ./backend
-docker push your-dockerhub-username/inventory-backend:latest
-```
-
-Submit this link format after pushing:
-
-```text
-https://hub.docker.com/r/your-dockerhub-username/inventory-backend
-```
-
-## Submission Checklist
-
-- GitHub repository link
-- Docker Hub backend image link
-- Live frontend deployment URL
-- Live backend API URL
+- `.env.example`: Root environment example for Docker Compose.
+- `backend/.env.example`: Backend environment example for local backend configuration.
+- `.gitignore`: Prevents secrets, dependencies, build outputs, caches, and editor files from being committed.
+- `.dockerignore`: Excludes unnecessary files from Docker build context.
+- `docker-compose.yml`: Defines PostgreSQL, backend, and frontend services.

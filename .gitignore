@@ -41,3 +41,5 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+PROJECT_DETAILS.md
