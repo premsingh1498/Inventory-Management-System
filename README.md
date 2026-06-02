@@ -216,8 +216,8 @@ The project includes a React frontend, a FastAPI backend, PostgreSQL database su
 
 ## Configuration Files
 
-- `.env.example`: Root environment example for Docker Compose.
-- `backend/.env.example`: Backend environment example for local backend configuration.
+- `.env`: Root environment for Docker Compose.
+- `backend/.env`: Backend environment for backend configuration.
 - `.gitignore`: Prevents secrets, dependencies, build outputs, caches, and editor files from being committed.
 - `.dockerignore`: Excludes unnecessary files from Docker build context.
 - `docker-compose.yml`: Defines PostgreSQL, backend, and frontend services.
